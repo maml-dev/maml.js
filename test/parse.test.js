@@ -66,6 +66,20 @@ describe('extra', () => {
     expect(output).toStrictEqual(null)
   })
 
+  test('__proto__ key is an own property', () => {
+    const output = parse('{\n  a: 1\n  __proto__: {id: 1}\n}')
+    expect(Object.keys(output)).toStrictEqual(['a', '__proto__'])
+    expect(Object.getPrototypeOf(output)).toBe(Object.prototype)
+    expect(output.id).toBeUndefined()
+    expect(output.__proto__).toStrictEqual({ id: 1 })
+  })
+
+  test('duplicate __proto__ key', () => {
+    expect(() => parse('{"__proto__": 1, "__proto__": 2}')).toThrow(
+      'Duplicate key',
+    )
+  })
+
   test('bigint', () => {
     const output = parse(`9007199254740992`) // Number.MAX_SAFE_INTEGER + 1
     expect(output).toStrictEqual(9007199254740992n)

@@ -128,7 +128,12 @@ function parse(source) {
         throw new SyntaxError(errorSnippet());
       next();
       let value2 = parseValue();
-      expectValue(value2), obj[key] = value2;
+      expectValue(value2), key === "__proto__" ? Object.defineProperty(obj, key, {
+        value: value2,
+        writable: !0,
+        enumerable: !0,
+        configurable: !0
+      }) : obj[key] = value2;
       let newlineAfterValue = skipWhitespace();
       if (ch === "}")
         return next(), obj;
