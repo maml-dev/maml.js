@@ -229,7 +229,17 @@ export function parse(source: string): any {
       next()
       const value = parseValue()
       expectValue(value)
-      obj[key] = value
+      if (key === '__proto__') {
+        // Plain assignment would call the prototype setter.
+        Object.defineProperty(obj, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        })
+      } else {
+        obj[key] = value
+      }
       const newlineAfterValue = skipWhitespace()
       if ((ch as string) === '}') {
         next()
